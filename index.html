@@ -216,12 +216,15 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
+        const orderId = data.orderId || data.id || data.order?.id || "";
 
-        if (!data.ok) {
+        if (!res.ok || !data.ok) {
           renderError(data.error || "Хатогӣ ҳангоми фиристодани фармоиш.");
+        } else if (!orderId) {
+          renderError("Сервер ID-и фармоишро (orderId) нафиристод. /api/order-ро тафтиш кунед.");
         } else {
-          renderPending(data.orderId, payload.uid);
-          startPolling(data.orderId);
+          renderPending(orderId, payload.uid);
+          startPolling(orderId);
         }
       } catch (err) {
         renderError("Хатогии шабака: " + err.message);
@@ -231,26 +234,30 @@
       }
     });
 
-    function startPolling(orderId) {
-      pollTimer = setInterval(async () => {
-        try {
-          const res = await fetch(`/api/status?id=${encodeURIComponent(orderId)}`);
-          const data = await res.json();
-          if (!data.ok || !data.order) return;
+    async function checkStatusOnce(orderId) {
+      try {
+        const q = `orderId=${encodeURIComponent(orderId)}&id=${encodeURIComponent(orderId)}`;
+        const res = await fetch(`/api/status?${q}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok || !data.order) return;
 
-          const ord = data.order;
-          if (ord.status === "approved" && ord.result) {
-            clearInterval(pollTimer);
-            renderApproved(ord);
-          } else if (ord.status === "rejected") {
-            clearInterval(pollTimer);
-            renderRejected(ord.id);
-          } else if (ord.status === "failed") {
-            clearInterval(pollTimer);
-            renderFailed(ord.id, ord.result?.message);
-          }
-        } catch (_) {}
-      }, 3000);
+        const ord = data.order;
+        if (ord.status === "approved") {
+          clearInterval(pollTimer);
+          renderApproved(ord);
+        } else if (ord.status === "rejected") {
+          clearInterval(pollTimer);
+          renderRejected(ord.id || orderId);
+        } else if (ord.status === "failed") {
+          clearInterval(pollTimer);
+          renderFailed(ord.id || orderId, ord.result?.message);
+        }
+      } catch (_) {}
+    }
+
+    function startPolling(orderId) {
+      checkStatusOnce(orderId);
+      pollTimer = setInterval(() => checkStatusOnce(orderId), 3000);
     }
 
     function renderPending(orderId, uid) {
@@ -267,7 +274,7 @@
       statusCard.style.display = "block";
       statusCard.innerHTML = `
         <span class="badge approved">✅ Лайкҳо бомуваффақият фиристода шуданд!</span>
-        <div><b>Бозигар:</b> ${escapeText(r.nickname || "Номаълум")} (<b>UID:</b> ${escapeText(ord.uid)})</div>
+        <div><b>Бозигар:</b> ${escapeText(r.nickname || "Номаълум")} (<b>UID:</b> ${escapeText(ord.uid || "")})</div>
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">Пеш аз лайк</div>
