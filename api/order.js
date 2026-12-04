@@ -1,7 +1,3 @@
-import crypto from "crypto";
-
-const globalStore = globalThis.__ffOrdersStore || (globalThis.__ffOrdersStore = new Map());
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
@@ -21,27 +17,14 @@ export default async function handler(req, res) {
       return res.status(500).json({ ok: false, error: "Танзимоти бот дар сервер нопурра аст." });
     }
 
-    const orderId = crypto.randomBytes(4).toString("hex");
     const safeUid = String(uid).trim();
     const safeServer = String(server_name).trim();
     const safePayment = String(paymentInfo).trim();
     const safePkg = String(packageText || "Баста").trim();
     const safePrice = String(price || "").trim();
 
-    globalStore.set(orderId, {
-      id: orderId,
-      status: "pending",
-      packageText: safePkg,
-      price: safePrice,
-      uid: safeUid,
-      server_name: safeServer,
-      paymentInfo: safePayment,
-      createdAt: Date.now(),
-      result: null
-    });
-
     const text = [
-      `🆕 <b>Фармоиши нав аз вебсайт!</b> (<code>#${orderId}</code>)`,
+      `🆕 <b>Фармоиши нав аз вебсайт!</b>`,
       ``,
       `📦 <b>Баста:</b> ${escapeHtml(safePkg)}${safePrice ? ` (${escapeHtml(safePrice)})` : ""}`,
       `🆔 <b>UID:</b> <code>${escapeHtml(safeUid)}</code>`,
@@ -61,8 +44,8 @@ export default async function handler(req, res) {
         reply_markup: {
           inline_keyboard: [
             [
-              { text: "✅ Тасдиқ", callback_data: `approve:${orderId}` },
-              { text: "❌ Рад кардан", callback_data: `reject:${orderId}` }
+              { text: "✅ Тасдиқ", callback_data: `approve:${safeUid}:${safeServer}` },
+              { text: "❌ Рад кардан", callback_data: `reject:${safeUid}:${safeServer}` }
             ]
           ]
         }
@@ -74,7 +57,7 @@ export default async function handler(req, res) {
       return res.status(500).json({ ok: false, error: "Хатогӣ ҳангоми фиристодан ба Telegram." });
     }
 
-    return res.status(200).json({ ok: true, orderId });
+    return res.status(200).json({ ok: true });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err.message || "Хатогии дохили сервер" });
   }
