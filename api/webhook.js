@@ -61,7 +61,7 @@ export default async function handler(req, res) {
 
     let apiStatusText = "";
     try {
-      const apiUrl = `https://likes.api.freefireofficial.com/api/likes?uid=${encodeURIComponent(uid)}&server_name=${encodeURIComponent(server_name)}&key=${encodeURIComponent(FF_API_KEY)}`;
+      const apiUrl = `https://firstsmmpanel.shop/ffapi/like?uid=${encodeURIComponent(uid)}&server_name=${encodeURIComponent(server_name)}&key=${encodeURIComponent(FF_API_KEY)}`;
       const ffRes = await fetch(apiUrl);
       const ffJson = await ffRes.json().catch(() => ({}));
       apiStatusText = `\n\n✅ <b>Тасдиқ шуд ва ба API фиристода шуд!</b>\n📡 <b>Ҷавоби API:</b> <code>${JSON.stringify(ffJson).slice(0, 300)}</code>`;
