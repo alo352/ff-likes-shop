@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF Likes — Фармоиши расмӣ</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 480px; margin-top: 10px; }
+    .header { text-align: center; margin-bottom: 18px; }
+    .header h1 {
+      margin: 0; font-size: 24px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header p { margin: 6px 0 0; color: #94a3b8; font-size: 14px; }
+    .card {
+      background: #131b2e; border: 1px solid #1e293b; border-radius: 16px;
+      padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .packages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .pkg {
+      background: #0f172a; border: 2px solid #1e293b; border-radius: 12px;
+      padding: 12px 6px; text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .pkg.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+    .pkg-title { font-weight: 700; font-size: 14px; color: #fff; }
+    .pkg-price { font-size: 12px; color: #38bdf8; margin-top: 4px; font-weight: 600; }
+    .pay-box {
+      background: #0f172a; border: 1px dashed #334155; border-radius: 12px;
+      padding: 12px; font-size: 13px; color: #cbd5e1; margin-bottom: 14px; line-height: 1.6;
+    }
+    .pay-box b { color: #38bdf8; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; margin-top: 12px; }
+    input, select {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155;
+      background: #0f172a; color: #fff; font-size: 15px; outline: none;
+    }
+    input:focus, select:focus { border-color: #38bdf8; }
+    button {
+      width: 100%; margin-top: 18px; padding: 14px; border-radius: 12px; border: none;
+      background: linear-gradient(90deg, #0284c7, #4f46e5); color: #fff;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result { margin-top: 16px; padding: 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; display: none; }
+    .result.success { display: block; background: rgba(22, 163, 74, 0.15); border: 1px solid #16a34a; color: #86efac; }
+    .result.error { display: block; background: rgba(220, 38, 38, 0.15); border: 1px solid #dc2626; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>FF Likes Service</h1>
+      <p>Фиристодани лайк ба аккаунти Free Fire</p>
+    </div>
+
+    <div class="card">
+      <div class="packages">
+        <div class="pkg active" onclick="selectPkg(this, '100 Лайк (1 сомонӣ)')">
+          <div class="pkg-title">100 Лайк</div>
+          <div class="pkg-price">3 сомонӣ</div>
+        </div>
+        <div class="pkg" onclick="selectPkg(this, '200 Лайк (3 сомонӣ)')">
+          <div class="pkg-title">200 Лайк</div>
+          <div class="pkg-price">5 сомонӣ</div>
+        </div>
+        <div class="pkg" onclick="selectPkg(this, '300 Лайк (4 сомонӣ)')">
+          <div class="pkg-title">300 Лайк</div>
+          <div class="pkg-price">8 сомонӣ</div>
+        </div>
+      </div>
+
+      <div class="pay-box">
+        Барои пардохт маблағро ба яке аз суратҳисобҳо гузаронед:<br>
+        • <b>Alif / DC City:</b> +992 9762000208700509<br>
+        • <b>Visa / Корти миллӣ:</b> 9762000208700509
+      </div>
+
+      <label for="uid">UID-и аккаунт:</label>
+      <input id="uid" type="number" placeholder="Масалан: 7706414221" />
+
+      <label for="server">Сервер (Region):</label>
+      <select id="server">
+        <option value="bd" selected>Bangladesh (bd)</option>
+        <option value="sg">Singapore (sg)</option>
+        <option value="id">Indonesia (id)</option>
+        <option value="ind">India (ind)</option>
+      </select>
+
+      <label for="paymentInfo">Рақами чек ё номи пардохткунанда (ва Telegram-и шумо):</label>
+      <input id="paymentInfo" type="text" placeholder="Масалан: Чек #4582, @username" />
+
+      <button id="submitBtn" onclick="sendOrder()">Фиристодани фармоиш</button>
+
+      <div id="resultBox" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    let selectedPkg = "100 Лайк (3 сомонӣ)";
+
+    function selectPkg(el, pkgText) {
+      document.querySelectorAll(".pkg").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      selectedPkg = pkgText;
+    }
+
+    async function sendOrder() {
+      const uid = document.getElementById("uid").value.trim();
+      const server = document.getElementById("server").value;
+      const paymentInfo = document.getElementById("paymentInfo").value.trim();
+      const btn = document.getElementById("submitBtn");
+      const resBox = document.getElementById("resultBox");
+
+      if (!uid || !paymentInfo) {
+        resBox.className = "result error";
+        resBox.textContent = "Лутфан UID ва маълумоти чеки пардохтро ворид кунед!";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Дар ҳоли фиристодан...";
+      resBox.style.display = "none";
+
+      try {
+        const res = await fetch("/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid, server_name: server, pkg: selectedPkg, paymentInfo })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          resBox.className = "result success";
+          resBox.innerHTML = "<strong>Фармоиш қабул шуд!</strong><br>Пас аз тафтиши пардохт лайкҳо ба аккаунти шумо фиристода мешаванд.";
+          document.getElementById("uid").value = "";
+          document.getElementById("paymentInfo").value = "";
+        } else {
+          resBox.className = "result error";
+          resBox.textContent = data.message || "Хатогӣ ҳангоми фиристодани фармоиш.";
+        }
+      } catch (e) {
+        resBox.className = "result error";
+        resBox.textContent = "Хатогии шабака. Боз кӯшиш кунед.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Фиристодани фармоиш";
+      }
+    }
+  </script>
+</body>
+</html>
